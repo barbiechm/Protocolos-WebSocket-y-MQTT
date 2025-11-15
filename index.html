@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe: Protocolos WebSocket y MQTT</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            margin: 40px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 40px; /* Más padding horizontal */
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05); /* Sombra sutil */
+        }
+        p {
+            text-align: justify;
+        }
+        ul, ol {
+            padding-left: 40px;
+        }
+        
+        /* --- ESTILOS DE ENCABEZADO --- */
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 24px;
+            margin: 0;
+        }
+        h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-top: 40px; /* Más espacio entre secciones */
+        }
+        h3 {
+            font-size: 18px;
+            font-style: italic;
+            margin-top: 25px;
+        }
+
+        /* --- ESTILOS DEL ÍNDICE DINÁMICO --- */
+        .toc {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            padding: 10px 20px;
+            margin-bottom: 30px;
+        }
+        .toc h3 {
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+            font-style: normal; /* Quitamos la cursiva para el título del índice */
+            margin-top: 5px;
+        }
+        .toc ul {
+            list-style-type: none; /* Quitamos las viñetas */
+            padding-left: 0;
+        }
+        .toc li {
+            margin: 5px 0;
+        }
+        .toc li a {
+            text-decoration: none; /* Quitamos el subrayado */
+            color: #0056b3; /* Un azul más profesional */
+            font-weight: bold;
+        }
+        .toc li a:hover {
+            text-decoration: underline; /* Subrayado solo al pasar el mouse */
+            color: #000;
+        }
+
+        /* --- ESTILOS DE BIBLIOGRAFÍA Y ENLACES --- */
+        .fuentes ul {
+            list-style-type: disc;
+        }
+        .fuentes a {
+            color: #0056b3;
+            text-decoration: none;
+        }
+        .fuentes a:hover {
+            text-decoration: underline;
+        }
+        
+        /* --- ESTILO PARA TABLA COMPARATIVA --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        table th {
+            background-color: #f4f4f4;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+        table td {
+            vertical-align: top;
+        }
+
+        /* --- ESTILOS DEL PIE DE PÁGINA --- */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            font-size: 14px;
+            color: #777;
+        }
+        .footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+            color: #000;
+        }
+    </style>
+</head>
+<body id="top"> <div class="container">
+        
+        <div class="header">
+            <h1>Informe Académico</h1>
+            <p><strong>Nombre:</strong> Barbara Chacin</p>
+            <p><strong>Cédula:</strong> 31.692.183</p>
+            <p><strong>Asignatura:</strong> Teleprocesos </p>
+            <p><strong>Fecha:</strong> 14 de Noviembre de 2025</p>
+        </div>
+
+        <div class="toc">
+            <h3>Índice de Contenido</h3>
+            <ul>
+                <li><a href="#intro">1. Introducción: La Evolución al Tiempo Real</a></li>
+                <li><a href="#websocket">2. WebSocket: La Vía Full-Duplex de la Web</a>
+                    <ul>
+                        <li><a href="#ws-definicion">2.1. ¿Qué es WebSocket?</a></li>
+                        <li><a href="#ws-handshake">2.2. El "Handshake" de Actualización</a></li>
+                        <li><a href="#ws-usos">2.3. Casos de Uso Principales</a></li>
+                    </ul>
+                </li>
+                <li><a href="#mqtt">3. MQTT: El Protocolo del Internet de las Cosas (IoT)</a>
+                    <ul>
+                        <li><a href="#mqtt-definicion">3.1. ¿Qué es MQTT?</a></li>
+                        <li><a href="#mqtt-pubsub">3.2. Arquitectura Publish/Subscribe (Broker)</a></li>
+                        <li><a href="#mqtt-usos">3.3. Casos de Uso Principales</a></li>
+                    </ul>
+                </li>
+                <li><a href="#comparacion">4. Comparativa Técnica: WebSocket vs. MQTT</a></li>
+                <li><a href="#conclusion">5. Conclusión</a></li>
+                <li><a href="#fuentes">6. Fuentes y Bibliografía</a></li>
+            </ul>
+        </div>
+        <h2 id="intro">1. Introducción: La Evolución al Tiempo Real</h2>
+        <p>
+            El modelo clásico de teleproceso basado en petición-respuesta (como el protocolo HTTP) es ineficiente para aplicaciones que requieren actualizaciones instantáneas. Esperar a que el cliente (la terminal) pregunte por nuevos datos genera latencia y sobrecarga la red. Para resolver esto, se crearon protocolos de comunicación modernos que permiten una comunicación **bidireccional** y **en tiempo real**.
+        </p>
+        <p>
+            Este informe se centra en dos de los protocolos más influyentes de esta nueva era: <strong>WebSocket</strong>, que revolucionó la web; y <strong>MQTT</strong>, que se convirtió en el estándar de facto para el Internet de las Cosas (IoT).
+        </p>
+        
+        <h2 id="websocket">2. WebSocket: La Vía Full-Duplex de la Web</h2>
+
+        <h3 id="ws-definicion">2.1. ¿Qué es WebSocket?</h3>
+        <p>
+            <strong>WebSocket (WS)</strong> es un protocolo de comunicación que proporciona un canal de comunicación <strong>full-duplex</strong> (bidireccional) sobre una **única conexión TCP** de larga duración. A diferencia de HTTP, que es una serie de "cartas" (pido una página, el servidor me la da y cierra), WebSocket es como una **llamada telefónica**: una vez establecida la conexión, ambas partes (cliente y servidor) pueden hablar y escuchar simultáneamente, en cualquier momento, hasta que uno de los dos decide colgar.
+        </p>
+
+        <h3 id="ws-handshake">2.2. El "Handshake" de Actualización</h3>
+        <p>
+            WebSocket es ingenioso porque *inicia* como una petición HTTP estándar. El cliente envía una petición HTTP al servidor, pero incluye una cabecera especial: <code>Upgrade: websocket</code>. Si el servidor acepta, "actualiza" esa conexión HTTP a una conexión WebSocket. A partir de ese momento, la conexión deja de ser HTTP y se convierte en un túnel TCP abierto para el flujo libre de datos, reduciendo drásticamente la latencia y el tamaño de las cabeceras por mensaje.
+        </p>
+        
+        <h3 id="ws-usos">2.3. Casos de Uso Principales</h3>
+        <ul>
+            <li><strong>Aplicaciones de Chat:</strong> Permite recibir mensajes instantáneamente sin tener que "refrescar" la página (ej. WhatsApp Web, Slack).</li>
+            <li><strong>Juegos Multijugador en Línea:</strong> Envío constante de coordenadas (X, Y) y acciones de los jugadores.</li>
+            <li><strong>Dashboards Financieros:</strong> Actualización en tiempo real de los precios de acciones o criptomonedas.</li>
+            <li><strong>Edición Colaborativa:</strong> Ver lo que otros usuarios escriben en tiempo real (ej. Google Docs).</li>
+        </ul>
+
+        <h2 id="mqtt">3. MQTT: El Protocolo del Internet de las Cosas (IoT)</h2>
+
+        <h3 id="mqtt-definicion">3.1. ¿Qué es MQTT?</h3>
+        <p>
+            <strong>MQTT (Message Queuing Telemetry Transport)</strong> es un protocolo de mensajería extremadamente **ligero** y eficiente. Fue diseñado específicamente para dispositivos con recursos limitados (poca batería, poca potencia de CPU) que operan en redes no fiables o de bajo ancho de banda (como redes celulares o de sensores). Su cabecera de mensaje mínima (tan solo 2 bytes) lo hace ideal para telemetría y el IoT.
+        </p>
+
+        <h3 id="mqtt-pubsub">3.2. Arquitectura Publish/Subscribe (Broker)</h3>
+        <p>
+            MQTT no usa un modelo cliente-servidor directo, sino un patrón de <strong>Publicar/Suscribir (Pub/Sub)</strong>. Esto lo desacopla totalmente:
+        </p>
+        <ul>
+            <li><strong>Broker:</strong> Es un servidor central que actúa como una oficina de correos.</li>
+            <li><strong>Topics (Temas):</strong> Son como los "apartados postales" (ej. <code>casa/sala/luz</code> o <code>planta/sensor/temperatura</code>).</li>
+            <li><strong>Publisher (Publicador):</strong> Un dispositivo (ej. un sensor de temperatura) que envía un mensaje (<code>25°C</code>) a un tema específico en el broker. No sabe quién lo va a leer.</li>
+            <li><strong>Subscriber (Suscriptor):</strong> Un dispositivo (ej. una app móvil) que le dice al broker: "Estoy interesado en el tema <code>planta/sensor/temperatura</code>".</li>
+        </ul>
+        <p>Cuando el broker recibe un mensaje en un tema, lo reenvía automáticamente a todos los suscriptores interesados en ese tema.</p>
+
+        <h3 id="mqtt-usos">3.3. Casos de Uso Principales</h3>
+        <ul>
+            <li><strong>Smart Home (Hogar Inteligente):</strong> Un interruptor (publisher) envía un mensaje al topic <code>casa/luz/sala</code>, y el bombillo (subscriber) reacciona.</li>
+            <li><strong>Sensores Industriales:</strong> Miles de sensores en una fábrica publicando datos de telemetría (vibración, temperatura) a un dashboard central.</li>
+            <li><strong>Logística:</strong> Un camión publicando su ubicación GPS a un topic, y el centro de logística suscrito para rastrearlo.</li>
+            <li><strong>Aplicaciones de Chat:</strong> (Facebook Messenger usó MQTT durante años por su eficiencia en redes móviles).</li>
+        </ul>
+        
+        <h2 id="comparacion">4. Comparativa Técnica: WebSocket vs. MQTT</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Característica</th>
+                    <th>WebSocket</th>
+                    <th>MQTT</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Modelo de Comunicación</strong></td>
+                    <td>Cliente-Servidor (punto a punto).</td>
+                    <td>Publicar/Suscribir (Pub/Sub) a través de un Broker.</td>
+                </tr>
+                <tr>
+                    <td><strong>Overhead (Cabecera)</strong></td>
+                    <td>Bajo (2-14 bytes) después del handshake inicial HTTP (que es grande).</td>
+                    <td>Extremadamente bajo (mínimo 2 bytes). Optimizado al máximo.</td>
+                </tr>
+                <tr>
+                    <td><strong>Protocolo Base</strong></td>
+                    <td>Inicia sobre HTTP, luego es TCP puro.</td>
+                    <td>Generalmente sobre TCP/IP.</td>
+                </tr>
+                <tr>
+                    <td><strong>Uso Principal</strong></td>
+                    <td>Aplicaciones web ricas y en tiempo real (Navegador ↔ Servidor).</td>
+                    <td>IoT y M2M (Dispositivo ↔ Dispositivo) en redes no fiables.</td>
+                </tr>
+                <tr>
+                    <td><strong>Desacoplamiento</strong></td>
+                    <td>Nulo. El cliente y el servidor deben conocerse directamente.</td>
+                    <td>Total. El publicador y el suscriptor no se conocen entre sí.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="conclusion">5. Conclusión</h2>
+        <p>
+            WebSocket y MQTT resolvieron el problema del tiempo real desde dos ángulos diferentes. <strong>WebSocket</strong> derribó las barreras del modelo petición-respuesta de HTTP para crear aplicaciones web fluidas y conectadas, simulando una llamada telefónica. Por otro lado, <strong>MQTT</strong> resolvió el desafío de conectar millones de dispositivos de baja potencia en redes inestables, usando un eficiente sistema de "apartados postales".
+        </p>
+        <p>
+            Ambos son pilares del teleproceso moderno: WebSocket es el rey de la comunicación navegador-servidor, mientras que MQTT es el rey de la comunicación máquina-a-máquina (M2M).
+        </p>
+        
+        
+        <div classf="footer">
+            <p><a href="#top">Volver al inicio</a></p>
+           
+        </div>
+    </div>
+
+</body>
+</html>
